@@ -136,8 +136,16 @@ return view.extend({
 			E('span', { 'class': 'turboacc-engine' }, [ engineText ])
 		]);
 
+		/*
+		 * flow_offloading can run in software, while QCA NSS ECM and
+		 * MediaTek HNAT are hardware engines. Other software classifiers have
+		 * no separate hardware offload state to report.
+		 */
+		var hwApplies = engine === 'flow_offloading' ||
+			engine === 'qca_nss_ecm' || engine === 'mediatek_hnat';
+
 		dom.content(card.cells.hw,
-			engine === 'flow_offloading' ? (status.hw ? _('Enabled') : _('Disabled')) : '—');
+			hwApplies ? (status && status.hw ? _('Enabled') : _('Disabled')) : '—');
 
 		dom.content(card.cells.fullcone, fullconeTitle(status && status.fullcone));
 

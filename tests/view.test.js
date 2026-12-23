@@ -428,6 +428,7 @@ const fullconeCell = nftFullcone.page.children[0].children[2].children[1].childr
 eq(fullconeCell.children, [ 'FULLCONENAT (nftables)' ],
 	'status card understands the runtime full-cone mode names');
 
+
 /* --- MediaTek: HNAT, WED and nftables full-cone --------------------------- */
 
 const mediaTekFeatures = {
@@ -442,7 +443,12 @@ const mediaTekFeatures = {
 };
 
 const mediaTek = render(mediaTekFeatures,
-	{ engine: 'mediatek_hnat', hw: false, fullcone: '1', cca: 'bbr' }, 'mediatek_hnat');
+	{ engine: 'mediatek_hnat', hw: true, fullcone: '1', cca: 'bbr' }, 'mediatek_hnat');
+
+const mediaTekHwCell =
+	mediaTek.page.children[0].children[2].children[1].children[0].children[1].children[1];
+eq(mediaTekHwCell.children, [ 'Enabled' ],
+	'MediaTek HNAT reports hardware offload as enabled');
 
 eq(mediaTek.map.sections.length, 3, 'MediaTek system shows the full-cone section');
 eq(mediaTek.map.sections.map(function(s) { return s.title; }),
@@ -527,6 +533,16 @@ eq(values(readyOption), [ 'disabled', 'qca_nss_ecm' ],
 	'the QCA engine is offered once the tier starts ECM');
 ok(!/wired tier/.test(readyOption.values[1].desc),
 	'the full tier adds no warning to the engine description');
+
+/* --- hardware offload is inherent to vendor hardware engines -------------- */
+
+const qcaHardware = render(readyFeatures,
+	{ engine: 'qca_nss_ecm', hw: true, cca: 'cubic' }, 'qca_nss_ecm');
+const qcaHardwareHwCell =
+	qcaHardware.page.children[0].children[2].children[1].children[0].children[1].children[1];
+
+eq(qcaHardwareHwCell.children, [ 'Enabled' ],
+	'QCA NSS ECM reports hardware offload as enabled');
 
 /* --- engines without sub-options leave room below the section ------------- */
 
